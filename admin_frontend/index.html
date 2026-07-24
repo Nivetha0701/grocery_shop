@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshGrocer - Store Manager Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">🛒</span>
+                <div>
+                    <h2>FreshGrocer</h2>
+                    <span class="badge-admin">Manager Portal</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-item active">
+                    <span class="nav-icon">📊</span> Overview & Stats
+                </a>
+                <a href="#inventory" class="nav-item">
+                    <span class="nav-icon">📦</span> Product Inventory
+                </a>
+                <a href="#add-product" class="nav-item">
+                    <span class="nav-icon">➕</span> Add New Product
+                </a>
+                <a href="http://127.0.0.1:8000/docs" target="_blank" class="nav-item">
+                    <span class="nav-icon">⚡</span> FastAPI Swagger Docs
+                </a>
+            </nav>
+
+            <div class="server-status">
+                <div class="status-indicator online"></div>
+                <div>
+                    <div class="status-title">FastAPI Backend</div>
+                    <small id="server-url">http://127.0.0.1:8000</small>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div>
+                    <h1>Store Inventory Manager</h1>
+                    <p class="subtitle">Manage products, add new stock, or delete discontinued items in Python FastAPI backend.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="fetchInventory()">🔄 Refresh Data</button>
+                    <button class="btn btn-primary" onclick="openAddModal()">➕ Add Product</button>
+                </div>
+            </header>
+
+            <!-- Metrics Overview Cards -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon green">📦</div>
+                    <div>
+                        <div class="stat-label">Total Products</div>
+                        <div class="stat-value" id="stat-total-products">--</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">📊</div>
+                    <div>
+                        <div class="stat-label">Total Inventory Units</div>
+                        <div class="stat-value" id="stat-total-units">--</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber">⚠️</div>
+                    <div>
+                        <div class="stat-label">Low Stock Alerts</div>
+                        <div class="stat-value" id="stat-low-stock">--</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">🏷️</div>
+                    <div>
+                        <div class="stat-label">Active Categories</div>
+                        <div class="stat-value" id="stat-categories">--</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notification Banner -->
+            <div id="toast-notification" class="toast hidden"></div>
+
+            <!-- Inventory Management Table -->
+            <section class="inventory-section">
+                <div class="section-header">
+                    <h2>Live Catalog Inventory</h2>
+                    <div class="filter-controls">
+                        <input type="text" id="search-input" placeholder="Search by name..." oninput="filterTable()">
+                        <select id="category-select" onchange="filterTable()">
+                            <option value="All">All Categories</option>
+                            <option value="Fresh Produce">Fresh Produce</option>
+                            <option value="Dairy & Eggs">Dairy & Eggs</option>
+                            <option value="Bakery & Snacks">Bakery & Snacks</option>
+                            <option value="Pantry Staples">Pantry Staples</option>
+                            <option value="Meat & Seafood">Meat & Seafood</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Unit</th>
+                                <th>Organic</th>
+                                <th>Stock</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-tbody">
+                            <tr>
+                                <td colspan="8" class="loading-cell">Loading products from Python FastAPI...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for Adding New Product -->
+    <div id="add-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add New Grocery Product</h3>
+                <button class="close-btn" onclick="closeAddModal()">&times;</button>
+            </div>
+            <form id="add-product-form" onsubmit="handleFormSubmit(event)">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Product Name *</label>
+                        <input type="text" id="input-name" required placeholder="e.g. Fresh Organic Strawberries">
+                    </div>
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="input-category" required>
+                            <option value="Fresh Produce">Fresh Produce</option>
+                            <option value="Dairy & Eggs">Dairy & Eggs</option>
+                            <option value="Bakery & Snacks">Bakery & Snacks</option>
+                            <option value="Pantry Staples">Pantry Staples</option>
+                            <option value="Meat & Seafood">Meat & Seafood</option>
+                            <option value="Beverages">Beverages</option>
+                            <option value="Frozen Foods">Frozen Foods</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Price ($ USD) *</label>
+                        <input type="number" step="0.01" min="0.01" id="input-price" required placeholder="4.99">
+                    </div>
+                    <div class="form-group">
+                        <label>Unit / Weight *</label>
+                        <input type="text" id="input-unit" required placeholder="e.g. 1 lb pack / 500g">
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Stock Count *</label>
+                        <input type="number" min="0" id="input-stock" value="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Discount %</label>
+                        <input type="number" min="0" max="100" id="input-discount" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Is Certified Organic?</label>
+                        <select id="input-organic">
+                            <option value="true">Yes (Organic)</option>
+                            <option value="false" selected>No (Standard)</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Image URL *</label>
+                        <input type="url" id="input-image" required value="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Description *</label>
+                        <textarea id="input-description" rows="3" required placeholder="Sweet and fresh grocery item details..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save to FastAPI Backend</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

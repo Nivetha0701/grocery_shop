@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshGrocer - Premium Online Grocery Store</title>
+    <meta name="description" content="Shop fresh organic fruits, vegetables, dairy, artisanal bakery, and pantry staples delivered in 15 minutes.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-mode">
+    <!-- Top Announcement Bar -->
+    <div class="announcement-bar">
+        <span>🚀 <strong>15-Min Express Delivery</strong> | Use Code <span class="badge-code">FRESH20</span> for 20% OFF your first order!</span>
+        <div class="announcement-right">
+            <span class="delivery-zip" onclick="changeZipCode()">📍 Deliver to: <strong id="current-zip">10001 (New York)</strong></span>
+            <button class="theme-toggle-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">🌙</button>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="main-header">
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🌿</span>
+                <div class="logo-text">
+                    <span class="brand-title">FreshGrocer</span>
+                    <span class="brand-tagline">Farm Fresh & Organic</span>
+                </div>
+            </a>
+
+            <!-- Search Bar with Live Autocomplete -->
+            <div class="search-wrapper">
+                <input type="text" id="main-search" placeholder="Search fresh vegetables, milk, sourdough, salmon..." oninput="handleSearchInput()">
+                <button class="search-btn" onclick="performSearch()">🔍</button>
+                <div id="autocomplete-results" class="autocomplete-dropdown hidden"></div>
+            </div>
+
+            <!-- Header Action Buttons -->
+            <div class="header-actions">
+                <button class="action-btn" onclick="openPurchasedHistory()" title="Purchased Items History">
+                    <span class="action-icon">📜</span>
+                    <span class="action-label">My Purchases</span>
+                </button>
+                <button class="action-btn" onclick="openWishlistDrawer()" title="Liked Products">
+                    <span class="action-icon">❤️</span>
+                    <span class="action-label">Liked</span>
+                    <span class="badge-count" id="wishlist-count">0</span>
+                </button>
+                <button class="action-btn primary-cart-btn" onclick="openCartDrawer()" title="Cart">
+                    <span class="action-icon">🛒</span>
+                    <span class="action-label">Basket</span>
+                    <span class="badge-count" id="cart-count">0</span>
+                </button>
+                <a href="admin_frontend/index.html" class="admin-portal-link" target="_blank" title="Store Manager Portal">
+                    <span class="admin-badge">🔑 Manager Admin</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Category Pill Navigation Bar -->
+    <nav class="category-nav">
+        <div class="category-scroll">
+            <button class="cat-pill active" onclick="filterByCategory('All', this)">🍎 All Items</button>
+            <button class="cat-pill" onclick="filterByCategory('Fresh Produce', this)">🥬 Fresh Produce</button>
+            <button class="cat-pill" onclick="filterByCategory('Dairy & Eggs', this)">🥛 Dairy & Eggs</button>
+            <button class="cat-pill" onclick="filterByCategory('Bakery & Snacks', this)">🍞 Bakery & Snacks</button>
+            <button class="cat-pill" onclick="filterByCategory('Pantry Staples', this)">🫒 Pantry Staples</button>
+            <button class="cat-pill" onclick="filterByCategory('Meat & Seafood', this)">🐟 Meat & Seafood</button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="store-container">
+        <!-- Hero Promo Banner & Flash Deals -->
+        <section class="hero-banner">
+            <div class="hero-content">
+                <span class="hero-badge">✨ DAILY ORGANIC HARVEST</span>
+                <h1>Farm Fresh Produce Delivered to Your Doorstep</h1>
+                <p>Hand-picked organic fruits, grass-fed dairy, and artisanal baked goods sourced directly from local eco-farms.</p>
+                <div class="hero-cta-group">
+                    <button class="btn btn-emerald" onclick="scrollToCatalog()">Shop Fresh Now</button>
+                    <div class="deal-timer-box">
+                        <span class="timer-label">Flash Sale Ends In:</span>
+                        <span id="deal-timer" class="timer-countdown">04 : 28 : 12</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-card-preview">
+                <div class="hero-img-box">
+                    <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=600" alt="Fresh Organic Vegetables Basket">
+                </div>
+            </div>
+        </section>
+
+        <!-- Recipe & Meal Kits Corner ("1-Click Recipe Bundles") -->
+        <section class="recipes-section">
+            <div class="section-title-wrapper">
+                <h2>🍳 Cook This Tonight (1-Click Meal Kits)</h2>
+                <p>Select a recipe and automatically add all fresh ingredients to your basket!</p>
+            </div>
+            <div class="recipes-grid">
+                <div class="recipe-card">
+                    <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500" alt="Avocado Spinach Green Smoothie">
+                    <div class="recipe-info">
+                        <span class="recipe-tag">10 Min • Healthy Breakfast</span>
+                        <h3>Green Detox Smoothie Kit</h3>
+                        <p>Organic Bananas, Spinach Leaves & Greek Yogurt.</p>
+                        <button class="btn-recipe-add" onclick="addRecipeKit('smoothie')">➕ Add All Ingredients ($9.47)</button>
+                    </div>
+                </div>
+
+                <div class="recipe-card">
+                    <img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=500" alt="Sourdough Salmon Avocado Toast">
+                    <div class="recipe-info">
+                        <span class="recipe-tag">15 Min • Gourmet Lunch</span>
+                        <h3>Avocado Salmon Toast Kit</h3>
+                        <p>Artisanal Sourdough, Wild Salmon & Hass Avocados.</p>
+                        <button class="btn-recipe-add" onclick="addRecipeKit('toast')">➕ Add All Ingredients ($25.23)</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Catalog Section with Filters -->
+        <section id="catalog-section" class="catalog-section">
+            <div class="catalog-header">
+                <div>
+                    <h2 id="catalog-heading">All Grocery Items</h2>
+                    <span id="catalog-count-badge" class="count-badge">Loading...</span>
+                </div>
+
+                <div class="catalog-controls">
+                    <!-- Filters -->
+                    <label class="checkbox-filter">
+                        <input type="checkbox" id="filter-organic" onchange="applyFilters()"> 🌱 Organic Only
+                    </label>
+                    <label class="checkbox-filter">
+                        <input type="checkbox" id="filter-discount" onchange="applyFilters()"> 🔥 Discounted
+                    </label>
+
+                    <!-- Sort Dropdown -->
+                    <select id="sort-select" onchange="applyFilters()">
+                        <option value="featured">Featured Items</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="rating">Highest Customer Rating</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="product-grid">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Slide-out Cart Drawer -->
+    <div id="cart-drawer" class="drawer-backdrop hidden">
+        <div class="drawer-content">
+            <div class="drawer-header">
+                <h3>🛒 Your Shopping Basket</h3>
+                <button class="close-btn" onclick="closeCartDrawer()">&times;</button>
+            </div>
+
+            <!-- Free Shipping Progress Bar -->
+            <div class="shipping-bar-wrapper">
+                <div class="shipping-text" id="shipping-progress-text">Add $15.00 more for FREE Express Shipping!</div>
+                <div class="shipping-track">
+                    <div id="shipping-progress-fill" class="shipping-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="cart-items-container">
+                <div class="empty-cart-view">Your basket is currently empty.</div>
+            </div>
+
+            <!-- Cart Footer -->
+            <div class="drawer-footer">
+                <!-- Promo Coupon Input -->
+                <div class="coupon-box">
+                    <input type="text" id="coupon-input" placeholder="Promo code (e.g. FRESH20)">
+                    <button onclick="applyCoupon()">Apply</button>
+                </div>
+                <div id="coupon-msg" class="coupon-msg hidden"></div>
+
+                <!-- Price Breakdown -->
+                <div class="summary-line">
+                    <span>Subtotal</span>
+                    <strong id="cart-subtotal">$0.00</strong>
+                </div>
+                <div class="summary-line green-text" id="discount-line">
+                    <span>Promo Discount</span>
+                    <strong id="cart-discount">-$0.00</strong>
+                </div>
+                <div class="summary-line">
+                    <span>Delivery Fee</span>
+                    <strong id="cart-delivery">$3.99</strong>
+                </div>
+                <div class="summary-line total-line">
+                    <span>Total Payable</span>
+                    <strong id="cart-total">$0.00</strong>
+                </div>
+
+                <button class="btn btn-emerald btn-block" onclick="openCheckoutModal()">Proceed to Checkout ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liked / Wishlist Drawer -->
+    <div id="wishlist-drawer" class="drawer-backdrop hidden">
+        <div class="drawer-content">
+            <div class="drawer-header">
+                <h3>❤️ Liked Products</h3>
+                <button class="close-btn" onclick="closeWishlistDrawer()">&times;</button>
+            </div>
+            <div id="wishlist-items-container" class="cart-items-container">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail & Customer Reviews Modal -->
+    <div id="product-modal" class="modal-backdrop hidden">
+        <div class="modal-card product-detail-card">
+            <button class="close-btn modal-close-pos" onclick="closeProductModal()">&times;</button>
+            <div class="modal-product-layout">
+                <div class="modal-img-col">
+                    <img id="modal-img" src="" alt="">
+                    <span id="modal-organic-badge" class="badge-organic hidden">Certified Organic</span>
+                </div>
+                <div class="modal-info-col">
+                    <span id="modal-category" class="category-tag">Category</span>
+                    <h2 id="modal-title">Product Title</h2>
+                    
+                    <!-- Star Rating & Review Count -->
+                    <div class="rating-row">
+                        <span id="modal-stars" class="stars">⭐⭐⭐⭐⭐</span>
+                        <strong id="modal-rating-val">4.9</strong>
+                        <span id="modal-reviews-count" class="reviews-count">(24 Customer Reviews)</span>
+                    </div>
+
+                    <!-- Price & Stock -->
+                    <div class="modal-price-row">
+                        <span id="modal-price" class="modal-price">$0.00</span>
+                        <span id="modal-unit" class="unit-text">/ 500g</span>
+                        <span id="modal-stock" class="stock-badge">In Stock</span>
+                    </div>
+
+                    <p id="modal-desc" class="modal-description">Description goes here...</p>
+
+                    <!-- Add to Cart in Modal -->
+                    <div class="modal-cart-controls">
+                        <div class="qty-stepper">
+                            <button onclick="decrementModalQty()">-</button>
+                            <span id="modal-qty">1</span>
+                            <button onclick="incrementModalQty()">+</button>
+                        </div>
+                        <button class="btn btn-emerald" onclick="addModalItemToCart()">Add to Basket</button>
+                        <button id="modal-like-btn" class="btn-like-circle" onclick="toggleModalLike()">❤️</button>
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- Customer Reviews Section -->
+                    <div class="reviews-section">
+                        <h3>Customer Ratings & Reviews</h3>
+                        
+                        <!-- Add Review Form -->
+                        <form id="add-review-form" onsubmit="submitCustomerReview(event)">
+                            <div class="form-row">
+                                <input type="text" id="review-user" placeholder="Your Name" required>
+                                <select id="review-rating" required>
+                                    <option value="5">5 Stars ⭐⭐⭐⭐⭐</option>
+                                    <option value="4">4 Stars ⭐⭐⭐⭐</option>
+                                    <option value="3">3 Stars ⭐⭐⭐</option>
+                                </select>
+                            </div>
+                            <textarea id="review-comment" rows="2" placeholder="Write your honest review here..." required></textarea>
+                            <button type="submit" class="btn btn-secondary btn-sm">Submit Review</button>
+                        </form>
+
+                        <!-- Reviews List -->
+                        <div id="reviews-list-container" class="reviews-list-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multi-Step Checkout Modal -->
+    <div id="checkout-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🛍️ Express Checkout</h3>
+                <button class="close-btn" onclick="closeCheckoutModal()">&times;</button>
+            </div>
+            <form id="checkout-form" onsubmit="processOrderSubmit(event)">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Full Name *</label>
+                        <input type="text" id="checkout-name" value="Nivet Customer" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Email Address *</label>
+                        <input type="email" id="checkout-email" value="nivet@example.com" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Delivery Address *</label>
+                        <input type="text" id="checkout-address" value="123 Green Avenue, Apt 4B, New York, NY 10001" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Scheduled Time Slot *</label>
+                        <select id="checkout-slot">
+                            <option value="Today: 4:00 PM - 6:00 PM">Today: 4:00 PM - 6:00 PM (Express 15-min)</option>
+                            <option value="Tomorrow Morning: 8:00 AM - 10:00 AM">Tomorrow Morning: 8:00 AM - 10:00 AM</option>
+                            <option value="Tomorrow Afternoon: 2:00 PM - 4:00 PM">Tomorrow Afternoon: 2:00 PM - 4:00 PM</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Method *</label>
+                        <select id="checkout-payment">
+                            <option value="Credit / Debit Card">Credit / Debit Card (•••• 4242)</option>
+                            <option value="UPI / Digital Wallet">UPI / Digital Wallet</option>
+                            <option value="Cash on Delivery">Cash on Delivery</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="order-final-summary">
+                    <span>Payable Total: <strong id="checkout-final-total" class="green-text">$0.00</strong></span>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCheckoutModal()">Cancel</button>
+                    <button type="submit" class="btn btn-emerald">Confirm & Place Order 🎉</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Purchased Items History Modal -->
+    <div id="purchased-history-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>📜 Purchased Items History</h3>
+                <button class="close-btn" onclick="closePurchasedHistory()">&times;</button>
+            </div>
+            <div id="orders-list-container" class="orders-list-container">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Order Tracking Confirmation Modal -->
+    <div id="tracking-modal" class="modal-backdrop hidden">
+        <div class="modal-card tracking-card">
+            <div class="tracking-header">
+                <span class="celebration-icon">🎉</span>
+                <h2>Order Confirmed!</h2>
+                <p>Order <strong id="track-order-id">ORD-98231</strong> is on its way to your doorstep.</p>
+            </div>
+
+            <!-- Live Status Timeline -->
+            <div class="timeline">
+                <div class="timeline-step completed">
+                    <span class="step-icon">✅</span>
+                    <span>Order Placed</span>
+                </div>
+                <div class="timeline-step active">
+                    <span class="step-icon">🚚</span>
+                    <span>Out for Delivery</span>
+                </div>
+                <div class="timeline-step">
+                    <span class="step-icon">🏠</span>
+                    <span>Arrived</span>
+                </div>
+            </div>
+
+            <div id="track-items-summary" class="track-items-box"></div>
+
+            <button class="btn btn-emerald btn-block" onclick="closeTrackingModal()">Done & Continue Shopping</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="store-toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
